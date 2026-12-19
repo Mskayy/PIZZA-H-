@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   motion,
   AnimatePresence,
@@ -8,7 +8,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { HERO_FLAVORS, type FloatingParticle } from "@/data/pizzas";
 import { useCart } from "@/context/CartContext";
 
@@ -101,8 +101,16 @@ export function HeroShowcase() {
     setHeroIsLight(activeFlavor.isLightTheme);
   }, [activeFlavor.isLightTheme, setHeroIsLight]);
 
+  const transitionLockRef = useRef(false);
+
   const goTo = useCallback(
     (nextIdx: number, dir?: number) => {
+      if (transitionLockRef.current) return;
+      transitionLockRef.current = true;
+      window.setTimeout(() => {
+        transitionLockRef.current = false;
+      }, 260);
+
       const normalized =
         (nextIdx + HERO_FLAVORS.length) % HERO_FLAVORS.length;
       const computedDir =
@@ -218,9 +226,28 @@ export function HeroShowcase() {
         </AnimatePresence>
       </div>
 
+      {/* Flanking Left / Right Circular Navigation Buttons */}
+      <button
+        type="button"
+        onClick={handlePrev}
+        aria-label="Previous pizza"
+        className="absolute left-3 sm:left-6 lg:left-10 top-1/2 -translate-y-1/2 z-30 inline-flex items-center justify-center size-10 sm:size-12 lg:size-14 rounded-full bg-[#FBF9F5]/90 backdrop-blur-md text-[#141210] border border-[#2A1810]/15 shadow-[0_10px_28px_-6px_rgba(0,0,0,0.38)] hover:scale-105 hover:bg-[#FBF9F5] active:scale-95 transition-[transform,background-color,box-shadow] duration-200 cursor-pointer"
+      >
+        <ChevronLeft className="size-5 lg:size-6" aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        onClick={handleNext}
+        aria-label="Next pizza"
+        className="absolute right-3 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-30 inline-flex items-center justify-center size-10 sm:size-12 lg:size-14 rounded-full bg-[#FBF9F5]/90 backdrop-blur-md text-[#141210] border border-[#2A1810]/15 shadow-[0_10px_28px_-6px_rgba(0,0,0,0.38)] hover:scale-105 hover:bg-[#FBF9F5] active:scale-95 transition-[transform,background-color,box-shadow] duration-200 cursor-pointer"
+      >
+        <ChevronRight className="size-5 lg:size-6" aria-hidden="true" />
+      </button>
+
       {/* CENTER STAGE: 3D Revolving Pizza + Multi-Depth Floating Toppings */}
       <div
-        className="relative z-10 flex-1 flex items-center justify-center w-full max-w-6xl mx-auto px-4 mt-4 sm:mt-8 lg:mt-10"
+        className="relative z-10 flex-1 flex items-center justify-center w-full max-w-6xl mx-auto px-14 sm:px-20 mt-4 sm:mt-8 lg:mt-10"
         style={{ perspective: "1200px" }}
       >
         <motion.div
@@ -229,7 +256,7 @@ export function HeroShowcase() {
             rotateY: tiltY,
             transformStyle: "preserve-3d",
           }}
-          className="relative flex items-center justify-center w-[min(78vw,340px)] sm:w-[min(62vw,450px)] lg:w-[min(44vw,540px)] aspect-square"
+          className="relative flex items-center justify-center w-[min(66vw,310px)] sm:w-[min(58vw,440px)] lg:w-[min(44vw,540px)] aspect-square"
         >
           {/* Floating Transparent Ingredient Particles */}
           <AnimatePresence mode="popLayout">
